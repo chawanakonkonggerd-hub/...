@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ซื้อขายเวรหมอ • ปฏิทินทั้งปี (ข้อมูลร่วมกัน)</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#111827; --muted:#334155; --text:#e5e7eb;
+    --accent:#22c55e; --accent-2:#6b7280; --ring:#94a3b8; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans Thai',sans-serif}
+  header{position:sticky; top:0; z-index:20; backdrop-filter: blur(8px);
+    background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.6));
+    border-bottom:1px solid rgba(148,163,184,.2);}
+  .container{max-width:1200px; margin:0 auto; padding:16px;}
+  .row{display:grid; gap:12px}
+  .controls{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
+  @media (max-width:900px){ .controls{grid-template-columns:1fr 1fr} }
+  @media (max-width:640px){ .controls{grid-template-columns:1fr} }
+
+  .card{background:var(--panel); border:1px solid rgba(148,163,184,.2); border-radius:16px; padding:16px}
+  .btn{appearance:none; border:1px solid rgba(148,163,184,.35); background:#0b1220; color:var(--text);
+    padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:600;}
+  .btn:hover{border-color:var(--ring)}
+  .btn.primary{background:var(--accent); border-color:transparent; color:#00140a}
+  .btn.ghost{background:transparent}
+  .btn.muted{background:var(--muted); border-color:transparent}
+  .btn.danger{background:var(--danger); border-color:transparent}
+
+  select, input{width:100%; padding:10px 12px; background:#0b1220; color:var(--text);
+    border:1px solid rgba(148,163,184,.35); border-radius:12px; outline:none}
+  select:focus, input:focus{border-color:var(--ring)}
+  label{font-size:12px; opacity:.85}
+
+  .legend{display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:14px}
+  .dot{width:12px; height:12px; border-radius:50%}
+  .dot.green{background:var(--accent)}
+  .dot.gray{background:var(--accent-2)}
+
+  .split{display:grid; grid-template-columns:2fr 1fr; gap:16px}
+  @media (max-width:1024px){ .split{grid-template-columns:1fr} }
+
+  .year-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media (max-width:1024px){ .year-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:640px){ .year-grid{grid-template-columns:1fr} }
+
+  .month{background:rgba(2,6,23,.5); border:1px solid rgba(148,163,184,.2); border-radius:16px; overflow:hidden}
+  .month h3{margin:0; padding:10px 12px; font-size:16px; background:rgba(148,163,184,.06); border-bottom:1px solid rgba(148,163,184,.15)}
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:8px}
+  .dow{opacity:.7; font-size:12px; text-align:center; padding:6px 0}
+  .day{min-height:84px; padding:6px; border-radius:10px; background:rgba(148,163,184,.06);
+    border:1px dashed transparent; position:relative; display:flex; flex-direction:column; gap:6px}
+  .day:hover{border-color:rgba(148,163,184,.25)}
+  .day .d{font-size:12px; opacity:.7}
+  .day .pills{display:flex; flex-direction:column; gap:4px}
+  .pill{display:flex; align-items:center; gap:6px; font-size:12px; line-height:1; padding:6px 8px;
+    border-radius:999px; background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.35); color:#b7f7c7; cursor:pointer}
+  .pill.gray{background:rgba(107,114,128,.18); border-color:rgba(107,114,128,.45); color:#e5e7eb}
+  .empty{opacity:.35}
+
+  dialog{border:none; border-radius:16px; padding:0; width:min(560px, 92vw); background:var(--panel); color:var(--text);
+    box-shadow:0 20px 60px rgba(0,0,0,.6); border:1px solid rgba(148,163,184,.25)}
+  dialog::backdrop{background:rgba(2,6,23,.7)}
+  .modal-header{padding:14px 16px; border-bottom:1px solid rgba(148,163,184,.2); display:flex; justify-content:space-between; align-items:center}
+  .modal-body{padding:16px; display:grid; gap:10px}
+  .modal-actions{padding:16px; border-top:1px solid rgba(148,163,184,.2); display:flex; justify-content:flex-end; gap:8px}
+  .muted-text{opacity:.75; font-size:13px}
+
+  .list{display:grid; gap:10px}
+  .item{display:flex; justify-content:space-between; align-items:center; padding:10px; background:#0b1220; border:1px solid rgba(148,163,184,.25); border-radius:12px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+  .footer-note{opacity:.7; font-size:12px; text-align:center; padding:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="container row">
+    <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap">
+      <h1 style="margin:0; font-size:20px">🗓️ ซื้อขายเวรหมอ — ปฏิทินทั้งปี (ข้อมูลร่วม)</h1>
+      <div class="legend">
+        <span class="dot green"></span> พร้อมขาย
+        <span class="dot gray"></span> ถูกซื้อแล้ว
+      </div>
+    </div>
+    <div class="controls">
+      <div class="card">
+        <label>แผนก (Department)</label>
+        <select id="deptFilter"></select>
+      </div>
+      <div class="card">
+        <label>ชื่อของคุณ (ใช้แยก “ของฉัน”)</label>
+        <input id="meName" placeholder="เช่น นพ.สมชาย / พญ.วริศรา" />
+      </div>
+      <div class="card" style="display:flex; gap:8px; align-items:end">
+        <button class="btn primary" id="openSell">+ ลงขายเวร</button>
+        <button class="btn ghost" id="refresh">รีเฟรช</button>
+        <button class="btn" id="resetLocal" title="ล้างการตั้งค่าเฉพาะเครื่องนี้">ล้างค่าบนเครื่อง</button>
+        <span class="muted-text">ข้อมูลจริงเก็บบน Firestore (แชร์ข้ามเครื่อง/IP)</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container split">
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+      <div>
+        <div style="opacity:.8">ปี</div>
+        <div id="yearLabel" style="font-size:22px; font-weight:800"></div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center">
+        <button class="btn" id="prevYear">◀ ปีที่แล้ว</button>
+        <button class="btn" id="thisYear">ปีนี้</button>
+        <button class="btn" id="nextYear">ปีหน้า ▶</button>
+      </div>
+    </div>
+    <div id="yearGrid" class="year-grid"></div>
+    <div class="footer-note">คลิกวันที่เพื่อดู/ซื้อเวรของวันนั้น • คลิก “+ ลงขายเวร” เพื่อประกาศขายใหม่</div>
+  </section>
+
+  <aside class="card">
+    <h3 style="margin-top:0">ของฉัน</h3>
+    <div class="muted-text" style="margin:-4px 0 12px">กำหนด “ชื่อของคุณ” ด้านบนเพื่อกรองรายการ</div>
+    <div class="list">
+      <div>
+        <div style="opacity:.9; font-weight:700; margin-bottom:6px">เวรที่ฉันขาย</div>
+        <div id="mySales" class="list"></div>
+      </div>
+      <div style="height:1px; background:rgba(148,163,184,.2)"></div>
+      <div>
+        <div style="opacity:.9; font-weight:700; margin-bottom:6px">เวรที่ฉันซื้อ</div>
+        <div id="myBuys" class="list"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modal: Sell -->
+<dialog id="sellModal">
+  <div class="modal-header">
+    <strong>ลงขายเวร</strong>
+    <button class="btn ghost" onclick="sellModal.close()">ปิด</button>
+  </div>
+  <form id="sellForm" class="modal-body">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+      <div>
+        <label>แผนก</label>
+        <select name="dept" id="deptSell" required></select>
+      </div>
+      <div>
+        <label>ผู้ขาย (ชื่อหมอผู้ลงขาย)</label>
+        <input name="seller" id="sellerInput" placeholder="เช่น นพ.สมชาย" required />
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+      <div>
+        <label>วันที่</label>
+        <input type="date" name="date" required />
+      </div>
+      <div>
+        <label>ช่วงเวลาเวร</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+          <input type="time" name="start" required />
+          <input type="time" name="end" required />
+        </div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+      <div>
+        <label>ราคา (บาท)</label>
+        <input type="number" name="price" min="0" step="100" placeholder="เช่น 3500" required />
+      </div>
+      <div>
+        <label>หมายเหตุ</label>
+        <input name="note" placeholder="(ไม่บังคับ)" />
+      </div>
+    </div>
+    <div class="muted-text">เมื่อกด “ลงขายเวร” เวรจะปรากฏบนปฏิทินทันทีเป็นสีเขียว</div>
+  </form>
+  <div class="modal-actions">
+    <button class="btn muted" onclick="sellModal.close()">ยกเลิก</button>
+    <button class="btn primary" form="sellForm">ลงขายเวร</button>
+  </div>
+</dialog>
+
+<!-- Modal: Day details -->
+<dialog id="dayModal">
+  <div class="modal-header">
+    <div>
+      <strong id="dayTitle">รายละเอียดเวร</strong>
+      <div id="daySubtitle" class="muted-text"></div>
+    </div>
+    <button class="btn ghost" onclick="dayModal.close()">ปิด</button>
+  </div>
+  <div class="modal-body">
+    <div id="dayShiftList" class="list"></div>
+    <div class="muted-text">กด “ซื้อเวรนี้” เพื่อจอง เวรจะเปลี่ยนเป็นสีเทา</div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn" onclick="dayModal.close()">ปิดหน้าต่าง</button>
+  </div>
+</dialog>
+
+<!-- Firebase (Compat SDKs: ใช้ง่าย รันได้จากไฟล์เดียว) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+(() => {
+  // ===== 1) ใส่ค่าคอนฟิก Firebase ของโปรเจกต์คุณที่นี่ =====
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+  };
+
+  // ===== 2) เริ่มต้น Firebase =====
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const auth = firebase.auth();
+  auth.signInAnonymously().catch(console.error);
+
+  // ===== 3) UI State & Helpers (โครงสร้างเดิม) =====
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+  const yearLabel = $("#yearLabel");
+  const grid = $("#yearGrid");
+  const deptFilter = $("#deptFilter");
+  const meName = $("#meName");
+  const openSell = $("#openSell");
+  const refreshBtn = $("#refresh");
+  const resetLocal = $("#resetLocal");
+
+  const sellModal = $("#sellModal");
+  const sellForm = $("#sellForm");
+  const deptSell = $("#deptSell");
+  const sellerInput = $("#sellerInput");
+
+  const dayModal = $("#dayModal");
+  const dayTitle = $("#dayTitle");
+  const daySubtitle = $("#daySubtitle");
+  const dayShiftList = $("#dayShiftList");
+
+  const prevYearBtn = $("#prevYear");
+  const thisYearBtn = $("#thisYear");
+  const nextYearBtn = $("#nextYear");
+
+  const mySales = $("#mySales");
+  const myBuys  = $("#myBuys");
+
+  const DEPTS = ["ALL","ER","IPD","OPD","OR","LR","LAB","ANC","MED","PED","SUR","ORTHO","OB-GYN","ANES","ICU","PT","PHARM"];
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function fillDeptSelects(){
+    deptFilter.innerHTML = "";
+    DEPTS.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = (d==="ALL" ? "ทั้งหมด" : d);
+      deptFilter.appendChild(opt);
+    });
+    deptSell.innerHTML = "";
+    DEPTS.filter(d => d!=="ALL").forEach(d => {
+      const opt = document.createElement('option');
+      opt.textContent = d;
+      deptSell.appendChild(opt);
+    });
+  }
+  fillDeptSelects();
+
+  // Preferences (ชื่อ/ตัวกรอง/ปี) เก็บเฉพาะบนเครื่อง
+  const PREFS_KEY = "shift-market.prefs";
+  const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+  const state = {
+    year: prefs.year || new Date().getFullYear(),
+    dept: prefs.dept || "ALL",
+    me: prefs.me || "",
+    byDate: {}, // { 'YYYY-MM-DD': [shift, ...] } — ดึงจาก Firestore ตามปี
+    currentDay: null,
+    yearUnsub: null,
+  };
+  yearLabel.textContent = state.year;
+  deptFilter.value = state.dept;
+  meName.value = state.me;
+
+  function savePrefs(){
+    localStorage.setItem(PREFS_KEY, JSON.stringify({me: state.me, dept: state.dept, year: state.year}));
+  }
+
+  // ===== 4) Firestore listeners (ดึงข้อมูลทั้งปีเดียวแบบเรียลไทม์) =====
+  function subscribeYear(year){
+    if(state.yearUnsub){ state.yearUnsub(); state.yearUnsub = null; }
+    const start = `${year}-01-01`;
+    const end   = `${year}-12-31`;
+
+    const q = db.collection("shifts")
+      .where("date", ">=", start)
+      .where("date", "<=", end);
+
+    state.yearUnsub = q.onSnapshot(snap => {
+      const byDate = {};
+      snap.forEach(doc => {
+        const s = { id: doc.id, ...doc.data() };
+        if(!byDate[s.date]) byDate[s.date] = [];
+        byDate[s.date].push(s);
+      });
+      // จัดเรียงในแต่ละวันตามเวลาเริ่ม
+      Object.values(byDate).forEach(arr => arr.sort((a,b) => (a.start||"").localeCompare(b.start||"")));
+      state.byDate = byDate;
+      renderYearGrid();
+      if(state.currentDay){ renderDay(state.currentDay); } // อัปเดต modal ถ้าเปิดอยู่
+      renderMine(); // อัปเดตรายการของฉัน
+    }, err => {
+      console.error(err);
+    });
+  }
+
+  // ===== 5) Render ปฏิทินทั้งปี (เหมือนโค้ดเดิม) =====
+  function renderYearGrid(){
+    yearLabel.textContent = state.year;
+    grid.innerHTML = "";
+    const months = Array.from({length:12}, (_,i)=>i);
+    months.forEach(m => {
+      const monthBox = document.createElement('div');
+      monthBox.className = "month";
+      const monthName = new Date(state.year, m, 1).toLocaleDateString('th-TH', {month:'long'});
+      monthBox.innerHTML = `<h3>${monthName}</h3>`;
+      const g = document.createElement('div');
+      g.className = "grid";
+
+      const dow = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
+      dow.forEach(d => {
+        const el = document.createElement('div');
+        el.className = "dow";
+        el.textContent = d;
+        g.appendChild(el);
+      });
+
+      const first = new Date(state.year, m, 1);
+      let startIdx = (first.getDay() + 6) % 7; // Mon=0
+      const daysInMonth = new Date(state.year, m+1, 0).getDate();
+
+      for(let i=0; i<startIdx; i++){
+        const d = document.createElement('div');
+        d.className = "day empty";
+        g.appendChild(d);
+      }
+
+      for(let day=1; day<=daysInMonth; day++){
+        const cell = document.createElement('div');
+        cell.className = "day";
+        const dTop = document.createElement('div');
+        dTop.className = "d";
+        dTop.textContent = day;
+        const pills = document.createElement('div');
+        pills.className = "pills";
+
+        const dateISO = `${state.year}-${pad(m+1)}-${pad(day)}`;
+        const itemsAll = state.byDate[dateISO] || [];
+        const items = itemsAll.filter(f => state.dept === "ALL" ? true : f.dept === state.dept);
+
+        items.forEach(s => {
+          const p = document.createElement('div');
+          p.className = "pill" + (s.buyer ? " gray" : "");
+          p.title = s.note || "";
+          p.innerHTML = `<span class="time">${s.start||"--"}-${s.end||"--"}</span><span class="dept">• ${s.dept}</span>`;
+          p.addEventListener('click', (ev) => { ev.stopPropagation(); openDay(dateISO); });
+          pills.appendChild(p);
+        });
+
+        cell.appendChild(dTop);
+        cell.appendChild(pills);
+        cell.addEventListener('click', () => openDay(dateISO));
+        g.appendChild(cell);
+      }
+
+      monthBox.appendChild(g);
+      grid.appendChild(monthBox);
+    });
+  }
+
+  // ===== 6) Modal รายวัน =====
+  function openDay(dateISO){
+    state.currentDay = dateISO;
+    dayModal.showModal();
+    renderDay(dateISO);
+  }
+
+  function renderDay(dateISO){
+    const d = new Date(dateISO+"T00:00:00");
+    dayTitle.textContent = d.toLocaleDateString('th-TH', {day:'numeric', month:'long', year:'numeric'});
+    daySubtitle.textContent = "แผนกที่แสดง: " + (state.dept === "ALL" ? "ทั้งหมด" : state.dept);
+
+    const itemsAll = state.byDate[dateISO] || [];
+    const items = itemsAll.filter(f => state.dept === "ALL" ? true : f.dept === state.dept);
+    dayShiftList.innerHTML = "";
+    if(items.length === 0){
+      const none = document.createElement('div');
+      none.className = "muted-text";
+      none.textContent = "ยังไม่มีเวรในวันนี้สำหรับแผนกที่เลือก";
+      dayShiftList.appendChild(none);
+      return;
+    }
+
+    items.forEach(s => {
+      const it = document.createElement('div');
+      it.className = "item";
+      const left = document.createElement('div');
+      left.innerHTML = `
+        <div><strong>${s.dept}</strong> • <span class="mono">${s.start||"--"}-${s.end||"--"}</span> • ${(s.price||0).toLocaleString()} บาท</div>
+        <div class="muted-text">ผู้ขาย: ${s.seller || "-"}${s.note ? " • หมายเหตุ: " + s.note : ""}</div>
+        ${s.buyer ? `<div class="muted-text">ผู้ซื้อ: ${s.buyer}</div>` : ""}
+      `;
+
+      const right = document.createElement('div');
+      if(!s.buyer){
+        const buyBtn = document.createElement('button');
+        buyBtn.className = "btn primary";
+        buyBtn.textContent = "ซื้อเวรนี้";
+        buyBtn.addEventListener('click', () => buyShift(s.id, dateISO));
+        right.appendChild(buyBtn);
+      } else {
+        const tag = document.createElement('span');
+        tag.className = "btn muted";
+        tag.textContent = "ถูกซื้อแล้ว";
+        right.appendChild(tag);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.className = "btn danger";
+      delBtn.textContent = "ลบ";
+      delBtn.title = "ลบประกาศนี้";
+      delBtn.style.marginLeft = "8px";
+      delBtn.addEventListener('click', () => deleteShift(s.id));
+      right.appendChild(delBtn);
+
+      it.appendChild(left);
+      it.appendChild(right);
+      dayShiftList.appendChild(it);
+    });
+  }
+
+  async function buyShift(id, dateISO){
+    const me = (state.me || prompt("ใส่ชื่อผู้ซื้อ (เช่น พญ.วริศรา):") || "").trim();
+    if(!me) return;
+    try{
+      await db.collection("shifts").doc(id).update({ buyer: me });
+      renderMine();
+      // snapshot จะเด้งเอง; เผื่อให้ modal อัปเดตทันที
+      renderDay(dateISO);
+    }catch(err){ alert("ซื้อไม่สำเร็จ"); console.error(err); }
+  }
+
+  async function deleteShift(id){
+    if(!confirm("ยืนยันลบประกาศเวรนี้?")) return;
+    try{
+      await db.collection("shifts").doc(id).delete();
+      renderMine();
+    }catch(err){ alert("ลบไม่สำเร็จ"); console.error(err); }
+  }
+
+  // ===== 7) ลงขายเวร (เหมือนเดิม) =====
+  openSell.addEventListener('click', () => {
+    const today = new Date();
+    sellForm.date.value = today.toISOString().slice(0,10);
+    sellerInput.value = state.me || "";
+    if(state.dept !== "ALL") deptSell.value = state.dept;
+    sellForm.start.value = "08:00";
+    sellForm.end.value = "16:00";
+    sellForm.price.value = 3000;
+    sellForm.note.value = "";
+    sellModal.showModal();
+  });
+
+  sellForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(sellForm);
+    const start = fd.get('start'); const end = fd.get('end');
+    if(end <= start){ alert("เวลาจบต้องมากกว่าเวลาเริ่ม"); return; }
+
+    const entry = {
+      dept: fd.get('dept'),
+      seller: (fd.get('seller')||"").trim(),
+      date: fd.get('date'),
+      start, end,
+      price: Number(fd.get('price')||0),
+      note: (fd.get('note')||"").trim(),
+      buyer: null,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    try{
+      await db.collection("shifts").add(entry);
+      sellModal.close();
+      openDay(entry.date); // ดูรายการทันที
+      renderMine();
+    }catch(err){ alert("ลงขายไม่สำเร็จ"); console.error(err); }
+  });
+
+  // ===== 8) Sidebar “ของฉัน” =====
+  async function renderMine(){
+    mySales.innerHTML = "";
+    myBuys.innerHTML  = "";
+    const me = (state.me||"").trim();
+    if(!me){
+      mySales.innerHTML = `<div class="muted-text">ยังไม่ได้ตั้งชื่อของคุณ</div>`;
+      myBuys.innerHTML  = `<div class="muted-text">ยังไม่ได้ตั้งชื่อของคุณ</div>`;
+      return;
+    }
+    try{
+      const qS = await db.collection("shifts").where("seller","==",me).orderBy("date").orderBy("start").get();
+      const qB = await db.collection("shifts").where("buyer","==",me).orderBy("date").orderBy("start").get();
+
+      if(qS.empty) mySales.innerHTML = `<div class="muted-text">ยังไม่มีเวรที่คุณขาย</div>`;
+      if(qB.empty) myBuys.innerHTML  = `<div class="muted-text">ยังไม่มีเวรที่คุณซื้อ</div>`;
+
+      qS.forEach(d=>{
+        const s=d.data();
+        const el=document.createElement('div'); el.className="item";
+        el.innerHTML = `
+          <div>
+            <div><strong>${s.dept}</strong> • <span class="mono">${s.date} ${s.start}-${s.end}</span> • ${(s.price||0).toLocaleString()} บ.</div>
+            <div class="muted-text">${s.buyer ? "ผู้ซื้อ: "+s.buyer : "ยังไม่ถูกซื้อ"}</div>
+          </div>
+          <div>${!s.buyer ? `<button class="btn danger" data-del="${d.id}">ลบ</button>` : ""}</div>
+        `;
+        mySales.appendChild(el);
+        const delBtn = el.querySelector('[data-del]');
+        if(delBtn){ delBtn.addEventListener('click',()=>deleteShift(d.id)); }
+      });
+
+      qB.forEach(d=>{
+        const s=d.data();
+        const el=document.createElement('div'); el.className="item";
+        el.innerHTML = `
+          <div>
+            <div><strong>${s.dept}</strong> • <span class="mono">${s.date} ${s.start}-${s.end}</span> • ${(s.price||0).toLocaleString()} บ.</div>
+            <div class="muted-text">ผู้ขาย: ${s.seller}${s.note ? " • "+s.note : ""}</div>
+          </div>
+          <div><button class="btn" onclick="openDay('${s.date}')">ดู</button></div>
+        `;
+        myBuys.appendChild(el);
+      });
+    }catch(err){ console.error(err); }
+  }
+
+  // ===== 9) ควบคุมปี/ตัวกรอง/ชื่อ =====
+  deptFilter.addEventListener('change', () => {
+    state.dept = deptFilter.value; savePrefs(); renderYearGrid(); renderMine();
+  });
+  meName.addEventListener('input', () => {
+    state.me = meName.value.trim(); savePrefs(); renderMine();
+  });
+  prevYearBtn.addEventListener('click', () => { state.year -= 1; savePrefs(); subscribeYear(state.year); renderYearGrid(); });
+  nextYearBtn.addEventListener('click', () => { state.year += 1; savePrefs(); subscribeYear(state.year); renderYearGrid(); });
+  thisYearBtn.addEventListener('click', () => { state.year = new Date().getFullYear(); savePrefs(); subscribeYear(state.year); renderYearGrid(); });
+  refreshBtn.addEventListener('click', () => { subscribeYear(state.year); });
+
+  resetLocal.addEventListener('click', () => {
+    if(confirm("ล้างการตั้งค่าบนเครื่องนี้ (ชื่อ/ตัวกรอง/ปี)?")){
+      localStorage.removeItem(PREFS_KEY);
+      location.reload();
+    }
+  });
+
+  dayModal.addEventListener('close', () => { state.currentDay = null; });
+
+  // ===== 10) เริ่มต้น =====
+  subscribeYear(state.year);
+  renderYearGrid();
+  renderMine();
+})();
+</script>
+</body>
+</html>
